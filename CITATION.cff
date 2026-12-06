@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "Please cite the CSFINet paper when using this software."
+title: "CSFINet: Cross-Scale Feature Interaction Network"
+type: software
+authors:
+  - family-names: Wang
+    given-names: Zhen
+  - family-names: You
+    given-names: Zhuhong
+  - family-names: Xu
+    given-names: Nan
+  - family-names: Wang
+    given-names: Buhong
+  - family-names: Huang
+    given-names: De-Shuang
+preferred-citation:
+  type: article
+  title: "Cross-Scale Feature Interaction Network for Semantic Segmentation in Side-Scan Sonar Images"
+  authors:
+    - family-names: Wang
+      given-names: Zhen
+    - family-names: You
+      given-names: Zhuhong
+    - family-names: Xu
+      given-names: Nan
+    - family-names: Wang
+      given-names: Buhong
+    - family-names: Huang
+      given-names: De-Shuang
+  journal: "IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing"
+  volume: 18
+  start: 5928
+  end: 5948
+  year: 2025
+  doi: 10.1109/JSTARS.2025.3534285
