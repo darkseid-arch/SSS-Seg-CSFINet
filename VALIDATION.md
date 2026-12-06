@@ -6,7 +6,7 @@ Checked on 2026-12-06 (Asia/Shanghai), Windows, Python 3.12.16, PyTorch 2.5.1+cp
 
 ```text
 python -m pytest -q
-14 passed in 5.20s
+15 passed in 12.00s
 ```
 
 The test suite covers:
@@ -22,6 +22,11 @@ The test suite covers:
 - Sliding-window inference on a 37x49 image.
 - Separate forward checks disabling CFSM, MSAM, GIMM or BFFM.
 - Deterministic source-group splitting, complete source-image coverage and disjoint group memberships across all three splits.
+- End-to-end demo command: two synthetic training updates, finite losses, ID/color correspondence, readable output images and embedded offline HTML controls.
+
+## Interactive demonstration
+
+The default `python examples/demo.py` completed 40 synthetic training updates and produced the full offline report in approximately 11 seconds on the recorded CPU run. The generated preview and report are included in `docs/`. A separate invocation loaded a saved five-class checkpoint, predicted a supplied image, and exported its report without demo training. The HTML opacity slider and prediction visibility toggle were exercised in a local browser. Synthetic demo scores are not real-sonar benchmark results.
 
 ## Executed CLI pipeline
 
