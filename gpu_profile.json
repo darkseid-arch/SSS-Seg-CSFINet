@@ -1,0 +1,36 @@
+{
+  "commands": {
+    "train": [
+      "run.py",
+      "train",
+      "--batch-size",
+      "2",
+      "--size",
+      "256",
+      "256"
+    ],
+    "validate": [
+      "run.py",
+      "evaluate",
+      "--tile",
+      "256",
+      "--overlap",
+      "32"
+    ],
+    "predict": [
+      "run.py",
+      "predict",
+      "--tile",
+      "256",
+      "--overlap",
+      "32"
+    ]
+  },
+  "batch": 2,
+  "size": 256,
+  "repository": "SSS-Seg-CSFINet",
+  "status": "Static review only; GPU/model execution was not performed for this update.",
+  "default_device": "cuda:0",
+  "precision_default": "fp32",
+  "full_model": true
+}

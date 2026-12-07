@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from gpu_runtime import Precision, floats, require_device
 from PIL import Image
 from torch.utils.data import DataLoader
 
@@ -39,7 +40,7 @@ def make_loader(args, manifest, classes, training=False):
     data = SegmentationDataset(manifest, classes, args.size, training and not args.no_augment if training else False, args.palette, args.ignore, args.repeat if training else 1)
     generator = torch.Generator().manual_seed(args.seed)
     return DataLoader(data, batch_size=args.batch_size if training else 1, shuffle=training,
-                      num_workers=args.workers, worker_init_fn=seed_worker, generator=generator)
+                      num_workers=args.workers, worker_init_fn=seed_worker, generator=generator, pin_memory=str(args.device).startswith("cuda"))
 
 
 @torch.no_grad()
@@ -80,6 +81,8 @@ def train(args):
         raise FileExistsError("Output already contains a run; use a new directory or --resume")
     out.mkdir(parents=True, exist_ok=True)
     seed_all(args.seed)
+    args.device = str(require_device(args.device))
+    precision = Precision(args.device, getattr(args, "precision", "fp32"))
     validate_disjoint(args.train, args.val)
     checkpoint = load_checkpoint(args.resume, args.device) if args.resume else None
     config = checkpoint["model_config"] if checkpoint else dict(num_classes=args.classes, base=args.base,
@@ -98,6 +101,7 @@ def train(args):
     if checkpoint:
         model.load_state_dict(checkpoint["model"])
         optimizer.load_state_dict(checkpoint["optimizer"])
+        precision.restore(checkpoint)
         scheduler.load_state_dict(checkpoint["scheduler"])
         scheduler.T_max = args.epochs
         start, best = checkpoint["epoch"] + 1, checkpoint["best_mIoU"]
@@ -117,13 +121,12 @@ def train(args):
         for step, (image, target) in enumerate(train_loader):
             image, target = image.to(args.device), target.to(args.device)
             optimizer.zero_grad(set_to_none=True)
-            loss = loss_fn(model(image), target)
+            with precision.autocast():
+                prediction = model(image)
+            loss = loss_fn(floats(prediction), target)
             if not torch.isfinite(loss):
                 raise FloatingPointError("Nonfinite training loss")
-            loss.backward()
-            if args.clip_grad > 0:
-                torch.nn.utils.clip_grad_norm_(model.parameters(), args.clip_grad)
-            optimizer.step()
+            precision.backward_step(loss, optimizer, model.parameters(), args.clip_grad)
             model.update_threshold(loss)
             total += loss.item() * image.shape[0]
             seen += image.shape[0]
@@ -134,7 +137,7 @@ def train(args):
         lr = optimizer.param_groups[0]["lr"]
         scheduler.step()
         state = dict(scheduler=scheduler.state_dict(), model=model.state_dict(), optimizer=optimizer.state_dict(), model_config=config,
-                     epoch=epoch, best_mIoU=best, arguments=vars(args))
+                     epoch=epoch, best_mIoU=best, arguments=vars(args), **precision.state())
         torch.save(state, out / "last.pt")
         if improved:
             torch.save(state, out / "best.pt")
@@ -177,6 +180,7 @@ def main():
     tr.add_argument("--repeat", type=int, default=10)
     tr.add_argument("--no-augment", action="store_true")
     tr.add_argument("--resume")
+    tr.add_argument("--precision", choices=["fp32", "fp16", "bf16"], default="fp32")
     for name in ("selection", "multiscale", "global", "branch-fusion"):
         tr.add_argument("--no-" + name, action="store_true")
     ev = sub.add_parser("evaluate")

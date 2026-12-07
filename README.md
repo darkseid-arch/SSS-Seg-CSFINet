@@ -49,6 +49,10 @@ The checkpoint mode skips demo training and preserves the input image size. See 
 
 See [IMPLEMENTATION.md](IMPLEMENTATION.md) for equation mappings, threshold updates, attention settings and release configuration. `--fusion-window 0` enables whole-branch Transformer attention. The default window size 32 bounds spatial attention memory; each window also receives four global supplement tokens. The two modes have different receptive fields.
 
+## GPU training and validation
+
+See [GPU.md](GPU.md) for CUDA wheel installation, device diagnostics, dataset requirements, smaller-batch starting profiles, training/validation commands and memory troubleshooting. The shared entry points are `python gpu.py doctor`, `python gpu.py train ...` and `python gpu.py validate ...`. This GPU update was statically reviewed; no local model training or GPU execution was performed.
+
 ## Installation
 
 Use Python 3.10+ and PyTorch 2.2+. Install the PyTorch build appropriate for your CPU or GPU, then install dependencies:
